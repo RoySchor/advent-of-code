@@ -19,8 +19,20 @@ def test_input():
 
 def determine_length(input):
     # roygbv
-    cur = "r"
-    distance = 0
+    # rvbgyo
+    order = {
+        "r": 0,
+        "v": 1,
+        "b": 2,
+        "g": 3,
+        "y": 4,
+        "o": 5
+    }
+    sorted_input = sorted(
+        input,
+        key=lambda x: order[x]
+    )
+
     distance_map = {
         "r": {
             "r": 6,
@@ -72,7 +84,9 @@ def determine_length(input):
         }
     }
 
-    for instruction in input:
+    cur = "r"
+    distance = 0
+    for instruction in sorted_input:
         distance += distance_map[cur][instruction]
         cur = instruction
 
