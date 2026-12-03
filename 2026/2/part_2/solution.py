@@ -21,6 +21,7 @@ def test_input():
 def determine_length(instructions):
     # roygbv
     # rvbgyo
+
     distance_map = {
         "r": 6,
         "o": 1,
@@ -29,28 +30,35 @@ def determine_length(instructions):
         "b": 4,
         "v": 5
     }
+
     distance = 0
     order = "rvbgyo"
     cur = "r"
-    counted_instructions = Counter(instructions)
+    instruction_frequency = Counter(instructions)
+
+
     for instruction in order:
-        if instruction not in counted_instructions:
+        if instruction not in instruction_frequency:
             continue
-        while counted_instructions[instruction] > 0:
-            if instruction == cur:
-                distance += 6
-            else:
-                distance += (distance_map[instruction] - distance_map[cur]) % 6
-            counted_instructions[instruction] -= 1
-            cur = instruction
+        if instruction == cur:
+            distance += 6 * instruction_frequency[instruction]
+            instruction_frequency[instruction] -= instruction_frequency[instruction]
+            
+        else:
+            distance += (distance_map[instruction] - distance_map[cur]) % 6
+            instruction_frequency[instruction] -= 1
+
+            if instruction_frequency[instruction] > 0:
+                distance += 6 * instruction_frequency[instruction]
+                instruction_frequency[instruction] -= instruction_frequency[instruction]
+
+        cur = instruction
         
     return distance
 
 def main():
     test_input()
     print(determine_length(read_file("input.txt")[0]))
-
-
 
 if __name__ == "__main__":
     main()
