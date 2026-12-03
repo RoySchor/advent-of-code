@@ -1,3 +1,4 @@
+from collections import Counter
 
 def read_file(file_path):
     with open(file_path, "r", encoding="utf-8") as file:
@@ -17,79 +18,32 @@ def test_input():
 
     print("All test cases passed!\n")
 
-def determine_length(input):
+def determine_length(instructions):
     # roygbv
     # rvbgyo
-    order = {
-        "r": 0,
-        "v": 1,
-        "b": 2,
-        "g": 3,
-        "y": 4,
-        "o": 5
-    }
-    sorted_input = sorted(
-        input,
-        key=lambda x: order[x]
-    )
-
     distance_map = {
-        "r": {
-            "r": 6,
-            "o": 1,
-            "y": 2,
-            "g": 3,
-            "b": 4,
-            "v": 5
-        },
-        "o": {
-            "o": 6,
-            "y": 1,
-            "g": 2,
-            "b": 3,
-            "v": 4,
-            "r": 5
-        },
-        "y": {
-            "y": 6,
-            "g": 1,
-            "b": 2,
-            "v": 3,
-            "r": 4,
-            "o": 5
-        },
-        "g": {
-            "g": 6,
-            "b": 1,
-            "v": 2,
-            "r": 3,
-            "o": 4,
-            "y": 5
-        },
-        "b": {
-            "b": 6,
-            "v": 1,
-            "r": 2,
-            "o": 3,
-            "y": 4,
-            "g": 5
-        },
-        "v": {
-            "v": 6,
-            "r": 1,
-            "o": 2,
-            "y": 3,
-            "g": 4,
-            "b": 5
-        }
+        "r": 6,
+        "o": 1,
+        "y": 2,
+        "g": 3,
+        "b": 4,
+        "v": 5
     }
-
-    cur = "r"
     distance = 0
-    for instruction in sorted_input:
-        distance += distance_map[cur][instruction]
-        cur = instruction
-
+    order = "rvbgyo"
+    cur = "r"
+    counted_instructions = Counter(instructions)
+    for instruction in order:
+        if instruction not in counted_instructions:
+            continue
+        while counted_instructions[instruction] > 0:
+            if instruction == cur:
+                distance += 6
+            else:
+                distance += (distance_map[instruction] - distance_map[cur]) % 6
+            counted_instructions[instruction] -= 1
+            cur = instruction
+        
     return distance
 
 def main():
