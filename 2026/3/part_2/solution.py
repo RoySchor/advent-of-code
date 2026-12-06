@@ -40,6 +40,7 @@ def determine_squares(forest):
     tree_sq_count = 0
     tree = "#"
     tree_coords = []
+
     seen_squares = set()
 
     for row_index, row in enumerate(forest):
@@ -47,6 +48,7 @@ def determine_squares(forest):
             if land_type == tree:
                 tree_coords.append((row_index, col_index))
 
+    tree_coords_set = set(tree_coords)
     for i, first_coord in enumerate(tree_coords):
         for second_coord in tree_coords[i + 1:]:
             diff = tuple(a - b for a, b in zip(first_coord, second_coord))
@@ -55,7 +57,7 @@ def determine_squares(forest):
             transformed_coord_1 = tuple(a + b for a, b in zip(first_coord, clockwise_diff))
             transformed_coord_2 = tuple(a + b for a, b in zip(second_coord, clockwise_diff))
             
-            if transformed_coord_1 in tree_coords and transformed_coord_2 in tree_coords:
+            if transformed_coord_1 in tree_coords_set and transformed_coord_2 in tree_coords_set:
                 transformed_pair = frozenset([
                     first_coord,
                     second_coord,
