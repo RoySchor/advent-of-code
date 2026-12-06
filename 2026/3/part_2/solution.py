@@ -39,33 +39,40 @@ def test_input():
 def determine_squares(forest):
     tree_sq_count = 0
     tree = "#"
-    cur_row_trees = []
-
+    tree_coords = []
+    seen_squares = set()
 
     for row_index, row in enumerate(forest):
         for col_index, land_type in enumerate(row):
             if land_type == tree:
-                cur_row_trees.append(col_index)
+                tree_coords.append((row_index, col_index))
 
-        for i, col_index in enumerate(cur_row_trees):
-            for second_col_index in cur_row_trees[i + 1:]:
-                len_sq_side = second_col_index - col_index
-                # This essentially ensures we don't count the bottom row of the square
-                # which would double count the square
-                if row_index + len_sq_side >= len(forest):
-                    continue
-                if forest[row_index + len_sq_side][col_index] == tree and forest[row_index + len_sq_side][col_index + len_sq_side] == tree:
+    for i, first_coord in enumerate(tree_coords):
+        for second_coord in tree_coords[i + 1:]:
+            diff = tuple(a - b for a, b in zip(first_coord, second_coord))
+            clockwise_diff = (-diff[1], diff[0])
+
+            transformed_coord_1 = tuple(a + b for a, b in zip(first_coord, clockwise_diff))
+            transformed_coord_2 = tuple(a + b for a, b in zip(second_coord, clockwise_diff))
+            
+            if transformed_coord_1 in tree_coords and transformed_coord_2 in tree_coords:
+                transformed_pair = frozenset([
+                    first_coord,
+                    second_coord,
+                    transformed_coord_1,
+                    transformed_coord_2
+                ])
+                if transformed_pair not in seen_squares:
+                    seen_squares.add(transformed_pair)
                     tree_sq_count += 1
-
-        cur_row_trees = []
 
     return tree_sq_count
 
-def main1():
+def main():
     print(test_input())
     print(determine_squares(read_file("input.txt")))
 
-def main():
+def main1():
     forest = []
     with open("single_test.txt", "r", encoding="utf-8") as file:
         for line in file:
@@ -78,42 +85,31 @@ def main():
     tree_sq_count = 0
     tree = "#"
     tree_coords = []
-
+    seen_squares = set()
 
     for row_index, row in enumerate(forest):
         for col_index, land_type in enumerate(row):
             if land_type == tree:
-                print("Current Coordinate of tree: (", row_index, ",", col_index, ")")
+                tree_coords.append((row_index, col_index))
 
-                # cur_row_trees.append(col_index)
+    for i, first_coord in enumerate(tree_coords):
+        for second_coord in tree_coords[i + 1:]:
+            diff = tuple(a - b for a, b in zip(first_coord, second_coord))
+            clockwise_diff = (-diff[1], diff[0])
 
-        # print("This is cur_row_trees", cur_row_trees)
-
-        for i, col_index in enumerate(cur_row_trees):
-            # for second_col_index in cur_row_trees[i + 1:]:
-                len_sq_side = second_col_index - col_index
-                print("First Coordinate: (", row_index, ",", col_index, ")")
-                print("Second Coordinate: (", row_index, ",", second_col_index, ")")
-                print("Third Coordinate: (", row_index + len_sq_side, ",", col_index, ")")
-                print("Fourth Coordinate: (", row_index + len_sq_side, ",", col_index + len_sq_side, ")")
-                print("\n")
-                print("ORRRRR")
-                print("\n")
-                print("First Coordinate: (", row_index, ",", col_index, ")")
-                print("Second Coordinate: (", row_index, ",", second_col_index, ")")
-                print("Third Coordinate: (", row_index + len_sq_side, ",", col_index, ")")
-                print("Fourth Coordinate: (", row_index + len_sq_side, ",", col_index + len_sq_side, ")")
-                print("\n")
-                # This essentially ensures we don't count the bottom row of the square
-                # which would double count the square
-                if row_index + len_sq_side >= len(forest):
-                    continue
-                if forest[row_index + len_sq_side][col_index] == tree and forest[row_index + len_sq_side][col_index + len_sq_side] == tree:
+            transformed_coord_1 = tuple(a + b for a, b in zip(first_coord, clockwise_diff))
+            transformed_coord_2 = tuple(a + b for a, b in zip(second_coord, clockwise_diff))
+            
+            if transformed_coord_1 in tree_coords and transformed_coord_2 in tree_coords:
+                transformed_pair = frozenset([
+                    first_coord,
+                    second_coord,
+                    transformed_coord_1,
+                    transformed_coord_2
+                ])
+                if transformed_pair not in seen_squares:
+                    seen_squares.add(transformed_pair)
                     tree_sq_count += 1
-                if forest[row_index + len_sq_side][col_index] == tree and forest[row_index + len_sq_side][col_index + len_sq_side] == tree:
-                    tree_sq_count += 1
-
-        cur_row_trees = []
 
     print(tree_sq_count)
 
